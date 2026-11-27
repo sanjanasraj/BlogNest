@@ -1,0 +1,45 @@
+
+from flask import Flask, jsonify
+from flask_cors import CORS
+from config import get_db_connection
+from routes.auth_routes import auth
+from routes.post_routes import posts
+from routes.comment_routes import comments
+
+app = Flask(__name__)
+
+app.config["SECRET_KEY"] = "blognest_secret_key_2026"
+app.config["SESSION_COOKIE_HTTPONLY"] = True
+app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
+app.config["SESSION_COOKIE_SECURE"] = False
+
+
+CORS(app, origins=["http://localhost:5173"], supports_credentials=True)
+app.register_blueprint(auth, url_prefix="/api/auth")
+app.register_blueprint(posts, url_prefix="/api/posts")
+app.register_blueprint(comments, url_prefix="/api")
+
+@app.route("/")
+def home():
+    return jsonify({
+        "message": "Welcome to BlogNest API!",
+        "status": "Running"
+    })
+
+@app.route("/api/db-test")
+def db_test():
+    try:
+        conn = get_db_connection()
+        conn.close()
+
+        return jsonify({
+            "message": "Database connected successfully!"
+        })
+
+    except Exception as e:
+        return jsonify({
+            "error": str(e)
+        }), 500
+
+if __name__ == "__main__":
+    app.run(debug=True, port=5000)
