@@ -8,13 +8,22 @@ from routes.comment_routes import comments
 
 app = Flask(__name__)
 
-app.config["SECRET_KEY"] = "blognest_secret_key_2026"
+import os
+
+app.config["SECRET_KEY"] = os.getenv("SECRET_KEY", "blognest-local-dev-key")
 app.config["SESSION_COOKIE_HTTPONLY"] = True
-app.config["SESSION_COOKIE_SAMESITE"] = "Lax"
-app.config["SESSION_COOKIE_SECURE"] = False
+app.config["SESSION_COOKIE_SAMESITE"] = "None"
+app.config["SESSION_COOKIE_SECURE"] = True
 
 
-CORS(app, origins=["http://localhost:5173"], supports_credentials=True)
+CORS(
+    app,
+    origins=[
+        "http://localhost:5173",
+        "https://blog-nest-lime.vercel.app"
+    ],
+    supports_credentials=True
+)
 app.register_blueprint(auth, url_prefix="/api/auth")
 app.register_blueprint(posts, url_prefix="/api/posts")
 app.register_blueprint(comments, url_prefix="/api")
