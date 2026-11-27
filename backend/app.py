@@ -5,6 +5,7 @@ from config import get_db_connection
 from routes.auth_routes import auth
 from routes.post_routes import posts
 from routes.comment_routes import comments
+from init_db import create_tables
 
 app = Flask(__name__)
 
@@ -35,6 +36,15 @@ def home():
         "status": "Running"
     })
 
+@app.route("/api/init-db")
+def initialize_database():
+    try:
+        create_tables()
+        return jsonify({"message": "All tables created successfully!"})
+    except Exception as e:
+        return jsonify({"error": str(e)}), 500
+
+    
 @app.route("/api/db-test")
 def db_test():
     try:
